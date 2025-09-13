@@ -20,20 +20,17 @@ synth.onvoiceschanged = populateVoices;
 
 // Speak text
 function speakText() {
-    const textArea = document.getElementById("text");
-    const text = textArea.value.trim();
-    if (!text) { alert("Please enter some text!"); textArea.focus(); return; }
-
+    const text = document.getElementById("text").value.trim();
     const lang = document.getElementById("language").value;
+    const voiceSelect = document.getElementById("voiceSelect");
 
+    if (!text) { alert("Please enter text!"); return; }
     if (synth.speaking) synth.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = lang;
 
-    const voiceSelect = document.getElementById("voiceSelect");
-    const selectedIndex = voiceSelect.value;
-    if (selectedIndex !== "default") utterance.voice = voices[selectedIndex];
+    if (voiceSelect.value !== "default") utterance.voice = voices[voiceSelect.value];
 
     utterance.pitch = 1;
     utterance.rate = 1;
@@ -44,6 +41,24 @@ function speakText() {
 // Stop speaking
 function stopSpeaking() {
     if (synth.speaking) synth.cancel();
+}
+
+// Download TTS audio using VoiceRSS API
+function downloadSpeech() {
+    const text = document.getElementById("text").value.trim();
+    const lang = document.getElementById("language").value;
+    if (!text) { alert("Enter text!"); return; }
+
+    // Replace YOUR_API_KEY with a free key from voicerss.org
+    const apiKey = "YOUR_API_KEY";
+    const url = `https://api.voicerss.org/?key=${apiKey}&hl=${lang}&c=MP3&f=48khz_16bit&src=${encodeURIComponent(text)}`;
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "speech.mp3";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
 }
 
 // Initialize AdSense ads
